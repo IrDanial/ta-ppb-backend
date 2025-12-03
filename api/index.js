@@ -86,6 +86,31 @@ app.get('/api/profile', async (req, res) => {
   }
 });
 
+app.post('/api/books', async (req, res) => {
+  const { title, author, year, description, cover_url, category_id } = req.body;
+
+  try {
+    const { data, error } = await supabase
+      .from('books')
+      .insert([
+        { 
+          title, 
+          author, 
+          year: parseInt(year), 
+          description, 
+          cover_url, 
+          category_id: parseInt(category_id) 
+        }
+      ])
+      .select();
+
+    if (error) throw error;
+    res.status(201).json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 if (require.main === module) {
   app.listen(port, () => {
     console.log(`Server berjalan di http://localhost:${port}`);
